@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scribzen</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="5" height="16" rx="1.5"></rect>
+            <rect x="9.5" y="4" width="5" height="11" rx="1.5"></rect>
+            <rect x="16" y="4" width="5" height="14" rx="1.5"></rect>
+          </svg>
+          <span class="brand-title" data-i18n="appTitle">Scribzen</span>
+        </div>
+        <nav class="nav-tabs" role="tablist">
+          <button id="nav-board" class="nav-tab active" data-view="board" data-i18n="navBoard">ボード</button>
+          <button id="nav-tags" class="nav-tab" data-view="tags" data-i18n="navTags">タグ・状況</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div id="board-controls" class="board-controls">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+            <input type="text" id="filter-search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="検索..." />
+          </div>
+          <select id="filter-priority" class="select-compact">
+            <option value="" data-i18n="allPriorities">全重要度</option>
+            <option value="P0">P0</option>
+            <option value="P1">P1</option>
+            <option value="P2">P2</option>
+            <option value="P3">P3</option>
+          </select>
+          <select id="filter-tag" class="select-compact">
+            <option value="" data-i18n="allTags">全タグ</option>
+          </select>
+          <button id="btn-sort-all" class="btn btn-secondary" data-i18n-title="sortAllHint" title="重要度順に並べ替え">
+            <span>⇅</span>
+            <span data-i18n="sortAll">重要度順</span>
+          </button>
+        </div>
+
+        <button id="btn-new-task" class="btn btn-primary">
+          <span>＋</span>
+          <span data-i18n="addTask">タスク追加</span>
+          <kbd class="kbd-hint">Space</kbd>
+        </button>
+
+        <button id="btn-settings" class="btn btn-ghost" data-i18n-title="settings" title="設定">
+          <span class="status-dot"></span>
+          <span>⚙</span>
+          <span class="hide-sm" data-i18n="settings">設定</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- View 1: Kanban Board -->
+    <main id="view-board" class="view-container active">
+      <div id="kanban-board" class="kanban-board"></div>
+    </main>
+
+    <!-- View 2: Tags & Global Insights -->
+    <main id="view-tags" class="view-container">
+      <div class="insights-layout">
+        <!-- Global Status Overview -->
+        <section class="panel overview-panel">
+          <div class="panel-header">
+            <h2 data-i18n="globalStatusOverview">ステータス状況</h2>
+            <span id="overview-summary-text" class="muted-text"></span>
+          </div>
+          <div id="kpi-grid" class="kpi-grid"></div>
+          <div class="status-bar-wrapper">
+            <div id="global-status-bar" class="global-status-bar"></div>
+            <div id="global-status-legend" class="global-status-legend"></div>
+          </div>
+        </section>
+
+        <!-- Middle Split: Tag Management & Tag Task List -->
+        <div class="tags-split-grid">
+          <section class="panel tag-manager-panel">
+            <div class="panel-header">
+              <h2 data-i18n="tagManagement">タグ</h2>
+            </div>
+            <form id="form-create-tag" class="tag-create-form" autocomplete="off">
+              <input type="text" id="new-tag-name" autocomplete="off" data-i18n-placeholder="newTagPlaceholder" placeholder="タグ名..." required maxlength="40" />
+              <div class="color-picker-row">
+                <input type="color" id="new-tag-color" value="#3b82f6" />
+                <div id="tag-color-swatches" class="color-swatches"></div>
+                <button type="submit" class="btn btn-primary btn-sm" data-i18n="createTag">追加</button>
+              </div>
+            </form>
+
+            <div class="tag-filter-special">
+              <button type="button" class="tag-list-item active" data-tag-select="ALL">
+                <span class="tag-dot" style="background: #64748b;"></span>
+                <span class="tag-name" data-i18n="allTasksLabel">すべて</span>
+                <span id="count-tag-all" class="tag-count">0</span>
+              </button>
+              <button type="button" class="tag-list-item" data-tag-select="UNTAGGED">
+                <span class="tag-dot" style="background: transparent; border: 1px dashed #64748b;"></span>
+                <span class="tag-name" data-i18n="untaggedTasksLabel">タグなし</span>
+                <span id="count-tag-untagged" class="tag-count">0</span>
+              </button>
+            </div>
+
+            <div id="tag-list" class="tag-list"></div>
+          </section>
+
+          <section class="panel tag-tasks-panel">
+            <div class="panel-header">
+              <div class="selected-tag-header">
+                <span id="selected-tag-badge" class="tag-pill">All</span>
+                <h2 id="selected-tag-title" data-i18n="tagTaskListTitle">タスク一覧</h2>
+              </div>
+              <span id="selected-tag-task-count" class="badge">0</span>
+            </div>
+            <div id="tag-task-list" class="tag-task-list"></div>
+          </section>
+        </div>
+
+        <!-- Bottom: Global Status & Activity History -->
+        <section class="panel global-history-panel">
+          <div class="panel-header">
+            <h2 data-i18n="globalHistoryTitle">移動履歴</h2>
+            <div class="history-filter-group">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="chk-history-status-only" checked />
+                <span data-i18n="statusChangesOnly">移動・作成のみ</span>
+              </label>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="chk-history-selected-tag" />
+                <span data-i18n="filterBySelectedTag">選択タグのみ</span>
+              </label>
+            </div>
+          </div>
+          <div id="global-history-list" class="global-history-feed"></div>
+          <div id="history-load-more-wrap" class="history-load-more-wrap hidden">
+            <button type="button" id="btn-load-more-history" class="btn btn-secondary btn-sm" data-i18n="loadMoreHistory">さらに読み込む</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Create / Edit Task -->
+  <div id="modal-task" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <h3 id="modal-task-heading" data-i18n="newTaskHeading">新規タスク</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-task">✕</button>
+      </div>
+
+      <div class="modal-body task-modal-grid">
+        <form id="form-task" class="task-form-pane" autocomplete="off">
+          <input type="hidden" id="task-id" />
+
+          <div class="form-group">
+            <label for="task-title" data-i18n="fieldTitle">タイトル *</label>
+            <input type="text" id="task-title" autocomplete="off" required maxlength="200" data-i18n-placeholder="titlePlaceholder" placeholder="タイトルを入力..." />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="task-status" data-i18n="fieldStatus">ステータス</label>
+              <select id="task-status">
+                <option value="On hold">On hold</option>
+                <option value="Backlog" selected>Backlog</option>
+                <option value="Todo">Todo</option>
+                <option value="In progress">In progress</option>
+                <option value="In review">In review</option>
+                <option value="Done">Done</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="task-priority" data-i18n="fieldPriority">重要度</label>
+              <select id="task-priority">
+                <option value="P0">P0</option>
+                <option value="P1">P1</option>
+                <option value="P2" selected>P2</option>
+                <option value="P3">P3</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="fieldTags">タグ</label>
+            <div id="task-tag-selector" class="tag-selector-box"></div>
+            <div class="inline-tag-add">
+              <input type="text" id="quick-tag-name" autocomplete="off" data-i18n-placeholder="quickTagPlaceholder" placeholder="新規タグ..." maxlength="40" />
+              <input type="color" id="quick-tag-color" value="#10b981" />
+              <button type="button" id="btn-quick-add-tag" class="btn btn-secondary btn-sm" data-i18n="addTagBtn">追加</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="task-memo" data-i18n="fieldMemo">メモ</label>
+            <textarea id="task-memo" rows="5" autocomplete="off" data-i18n-placeholder="memoPlaceholder" placeholder="メモ..."></textarea>
+          </div>
+
+          <div id="task-timestamps" class="task-timestamps hidden"></div>
+
+          <div class="modal-footer-actions">
+            <button type="button" id="btn-delete-task" class="btn btn-danger hidden" data-i18n="deleteTask">削除</button>
+            <div class="spacer"></div>
+            <button type="button" class="btn btn-secondary" data-close-modal="modal-task" data-i18n="cancel">キャンセル</button>
+            <button type="submit" class="btn btn-primary" data-i18n="saveTask">保存</button>
+          </div>
+        </form>
+
+        <!-- Right Pane: 6-Column Kanban Status History -->
+        <div id="task-history-pane" class="task-history-pane hidden">
+          <h4 data-i18n="taskHistoryHeading">移動履歴</h4>
+          <div id="task-kanban-history" class="task-kanban-history"></div>
+          <div id="task-other-history-wrap" class="task-other-history-wrap hidden">
+            <div class="other-history-label" data-i18n="otherEditsHeading">編集履歴</div>
+            <div id="task-other-history-list" class="other-history-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Tag -->
+  <div id="modal-edit-tag" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 data-i18n="editTagHeading">タグ編集</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-edit-tag">✕</button>
+      </div>
+      <form id="form-edit-tag" class="modal-body" autocomplete="off">
+        <input type="hidden" id="edit-tag-id" />
+        <div class="form-group">
+          <label for="edit-tag-name" data-i18n="tagNameLabel">タグ名</label>
+          <input type="text" id="edit-tag-name" autocomplete="off" required maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label for="edit-tag-color" data-i18n="tagColorLabel">カラー</label>
+          <div class="color-picker-row">
+            <input type="color" id="edit-tag-color" />
+            <div id="edit-tag-swatches" class="color-swatches"></div>
+          </div>
+        </div>
+        <div class="modal-footer-actions">
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-edit-tag" data-i18n="cancel">キャンセル</button>
+          <button type="submit" class="btn btn-primary" data-i18n="save">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Settings -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h3 data-i18n="settingsHeading">設定</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-settings">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="settings-section">
+          <h4 data-i18n="languageSettingTitle">言語 / Language</h4>
+          <div class="lang-radio-group">
+            <label class="radio-card">
+              <input type="radio" name="setting-lang" value="ja" />
+              <span>日本語</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="setting-lang" value="en" />
+              <span>English</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h4 data-i18n="backupSettingTitle">バックアップ</h4>
+          <div class="db-info-box">
+            <div class="db-path-line"><strong>DB:</strong> <code id="settings-db-path"></code></div>
+          </div>
+
+          <div class="backup-actions-row">
+            <button type="button" id="btn-backup-now" class="btn btn-primary" data-i18n="backupNowBtn">スナップショット作成</button>
+            <a id="link-export-json" href="/api/export/json" download class="btn btn-secondary" data-i18n="exportJsonBtn">JSONエクスポート</a>
+          </div>
+
+          <h5 class="backup-list-heading" data-i18n="savedBackupsHeading">バックアップ一覧</h5>
+          <div id="backup-list" class="backup-list"></div>
+        </div>
+
+        <div class="settings-section">
+          <h4 data-i18n="historyMaintenanceTitle">履歴データ管理</h4>
+          <div class="history-maintenance-row">
+            <span id="settings-history-count" class="muted-text">0 / 300,000</span>
+            <button type="button" id="btn-prune-history" class="btn btn-secondary btn-sm" data-i18n="pruneHistoryBtn">古い履歴を整理 (最新10,000件保持)</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h4 data-i18n="shortcutsTitle">ショートカット</h4>
+          <ul class="shortcut-list">
+            <li><kbd>Space</kbd> : <span data-i18n="shortcutNew">新規タスク作成</span></li>
+            <li><kbd>Ctrl</kbd> + <kbd>Enter</kbd> : <span data-i18n="shortcutSave">保存</span></li>
+            <li><kbd>Esc</kbd> : <span data-i18n="shortcutClose">閉じる</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
