@@ -8,6 +8,8 @@
 
 **Scribzen** is a local-first Kanban task manager for Windows. Organize tasks on a drag-and-drop board, track priorities and tags, and review task activity—all without a cloud account or third-party Python packages.
 
+<img width="1916" height="995" alt="image" src="https://github.com/user-attachments/assets/e32b8b58-fb26-4e94-bb56-a40262723b31" />
+
 ### Features
 
 - **Kanban board:** Move tasks between six statuses: `On hold`, `Backlog`, `Todo`, `In progress`, `In review`, and `Done`.
@@ -16,6 +18,9 @@
 - **Local data and backups:** Data is stored on your computer. Create and restore snapshots, or export your data as JSON.
 - **Japanese and English UI:** Switch languages in Settings.
 - **No third-party runtime packages:** The source version uses only the Python 3.8+ standard library.
+
+<img width="1916" height="997" alt="image" src="https://github.com/user-attachments/assets/fc7ea496-8cb0-4e9d-8546-8cb7f0f1fb38" />
+The time when the status changed is also recorded.
 
 ### Download and Run (Windows)
 
@@ -99,6 +104,9 @@ Issues and Pull Requests are welcome! If you encounter a bug, please include the
 
 **Scribzen** は、Windows向けのローカル完結型カンバン式タスク管理ツールです。ドラッグ＆ドロップでタスクを整理し、重要度やタグを管理できます。クラウドアカウントや追加のPythonパッケージは必要ありません。
 
+<img width="1913" height="999" alt="image" src="https://github.com/user-attachments/assets/b3b343b4-35c9-48aa-970a-c379c21a5c82" />
+
+
 ### 特徴
 
 - **カンバンボード:** `On hold`、`Backlog`、`Todo`、`In progress`、`In review`、`Done` の6つのステータス間でタスクを移動できます。
@@ -107,6 +115,10 @@ Issues and Pull Requests are welcome! If you encounter a bug, please include the
 - **ローカル保存とバックアップ:** データはPC内に保存されます。スナップショットの作成・復元や、JSON形式でのエクスポートができます。
 - **日本語・英語対応:** 設定から表示言語を切り替えられます。
 - **追加パッケージ不要:** ソースから実行する場合も、Python 3.8以降の標準ライブラリのみで動作します。
+
+<img width="1919" height="1000" alt="image" src="https://github.com/user-attachments/assets/0c2d52b1-dd43-43bc-bc79-9edc2cf6ae06" />
+いつステータスが移動したのかも記録されます。
+
 
 ### ダウンロードと起動（Windows）
 
