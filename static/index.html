@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Scribzen</title>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("scribzen_theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (_) {}
+  </script>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -268,6 +276,20 @@
         <button type="button" class="modal-close" data-close-modal="modal-settings">✕</button>
       </div>
       <div class="modal-body settings-body">
+        <div class="settings-section">
+          <h4 data-i18n="themeSettingTitle">テーマ / Theme</h4>
+          <div class="lang-radio-group">
+            <label class="radio-card">
+              <input type="radio" name="setting-theme" value="dark" />
+              <span data-i18n="themeDark">ダークモード</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="setting-theme" value="light" />
+              <span data-i18n="themeLight">ライトモード</span>
+            </label>
+          </div>
+        </div>
+
         <div class="settings-section">
           <h4 data-i18n="languageSettingTitle">言語 / Language</h4>
           <div class="lang-radio-group">

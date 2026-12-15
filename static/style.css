@@ -44,6 +44,56 @@
   --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.55);
 }
 
+:root[data-theme="light"] {
+  --bg-app: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #e2e8f0;
+  --bg-surface-hover: #cbd5e1;
+  --bg-column: #f8fafc;
+  --border-color: #cbd5e1;
+  --border-light: #94a3b8;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --p0-color: #dc2626;
+  --p0-bg: rgba(220, 38, 38, 0.12);
+  --p1-color: #ea580c;
+  --p1-bg: rgba(234, 88, 12, 0.12);
+  --p2-color: #2563eb;
+  --p2-bg: rgba(37, 99, 235, 0.12);
+  --p3-color: #475569;
+  --p3-bg: rgba(71, 85, 105, 0.12);
+
+  --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+:root[data-theme="light"] .btn-danger {
+  color: #dc2626;
+}
+
+:root[data-theme="light"] .legend-done-pill {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+:root[data-theme="light"] .db-path-line code {
+  color: #2563eb;
+}
+
+:root[data-theme="light"] .toast.toast-error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -176,6 +226,10 @@ input[type="text"]:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
+}
+
+#task-memo {
+  resize: none;
 }
 
 .search-box {

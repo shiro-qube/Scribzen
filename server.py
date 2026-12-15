@@ -1606,6 +1606,14 @@ class KanbanRequestHandler(SimpleHTTPRequestHandler):
                         "INSERT INTO settings (key, value) VALUES ('language', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value;",
                         (lang,),
                     )
+                if "theme" in data:
+                    theme = data["theme"]
+                    if theme not in ("dark", "light"):
+                        raise ValueError("Unsupported theme")
+                    conn.execute(
+                        "INSERT INTO settings (key, value) VALUES ('theme', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value;",
+                        (theme,),
+                    )
                 conn.execute("COMMIT;")
                 mark_data_dirty()
                 self.send_json({"ok": True})

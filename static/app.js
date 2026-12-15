@@ -19,7 +19,7 @@ const ACTIVE_STATUSES = [
   "In review",
 ];
 
-const STATUS_THEMES = {
+const STATUS_THEMES_DARK = {
   "On hold": {
     color: "#ef4444",
     bg: "rgba(239, 68, 68, 0.16)",
@@ -57,6 +57,50 @@ const STATUS_THEMES = {
     text: "#6ee7b7",
   },
 };
+
+const STATUS_THEMES_LIGHT = {
+  "On hold": {
+    color: "#dc2626",
+    bg: "rgba(220, 38, 38, 0.12)",
+    border: "rgba(220, 38, 38, 0.35)",
+    text: "#b91c1c",
+  },
+  "Backlog": {
+    color: "#64748b",
+    bg: "rgba(100, 116, 139, 0.14)",
+    border: "rgba(100, 116, 139, 0.35)",
+    text: "#334155",
+  },
+  "Todo": {
+    color: "#2563eb",
+    bg: "rgba(37, 99, 235, 0.12)",
+    border: "rgba(37, 99, 235, 0.35)",
+    text: "#1d4ed8",
+  },
+  "In progress": {
+    color: "#ca8a04",
+    bg: "rgba(202, 138, 4, 0.14)",
+    border: "rgba(202, 138, 4, 0.38)",
+    text: "#a16207",
+  },
+  "In review": {
+    color: "#9333ea",
+    bg: "rgba(147, 51, 234, 0.12)",
+    border: "rgba(147, 51, 234, 0.35)",
+    text: "#7e22ce",
+  },
+  "Done": {
+    color: "#059669",
+    bg: "rgba(5, 150, 105, 0.12)",
+    border: "rgba(5, 150, 105, 0.35)",
+    text: "#047857",
+  },
+};
+
+function getStatusTheme(status) {
+  const map = state.theme === "light" ? STATUS_THEMES_LIGHT : STATUS_THEMES_DARK;
+  return map[status] || map["Backlog"];
+}
 
 const TAG_SWATCHES = [
   "#3b82f6", "#10b981", "#f59e0b", "#ef4444",
@@ -134,6 +178,9 @@ const I18N = {
     tagColorLabel: "カラー",
     save: "保存",
     settingsHeading: "設定",
+    themeSettingTitle: "テーマ / Theme",
+    themeDark: "ダークモード",
+    themeLight: "ライトモード",
     languageSettingTitle: "言語 / Language",
     backupSettingTitle: "バックアップ",
     backupNowBtn: "スナップショット作成",
@@ -219,6 +266,9 @@ const I18N = {
     tagColorLabel: "Color",
     save: "Save",
     settingsHeading: "Settings",
+    themeSettingTitle: "Theme",
+    themeDark: "Dark Mode",
+    themeLight: "Light Mode",
     languageSettingTitle: "Language",
     backupSettingTitle: "Backup",
     backupNowBtn: "Create Snapshot",
@@ -263,6 +313,7 @@ const I18N = {
 
 const state = {
   lang: "ja",
+  theme: "dark",
   activeView: "board",
   tags: [],
   tasks: [],
@@ -330,8 +381,17 @@ function formatTimeOnly(isoStr) {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+function applyTheme(theme) {
+  const normalized = theme === "light" ? "light" : "dark";
+  state.theme = normalized;
+  document.documentElement.dataset.theme = normalized;
+  try {
+    localStorage.setItem("scribzen_theme", normalized);
+  } catch (_) {}
+}
+
 function renderStatusBadge(status) {
-  const theme = STATUS_THEMES[status] || STATUS_THEMES["Backlog"];
+  const theme = getStatusTheme(status);
   const styleAttr = `--st-bg:${theme.bg};--st-border:${theme.border};--st-text:${theme.text};--st-dot:${theme.color};`;
   return `
     <span class="status-badge-colored" style="${styleAttr}">
@@ -490,6 +550,7 @@ function isBoardFilterActive() {
 async function loadBootstrap() {
   const data = await apiFetch("/api/bootstrap");
   state.lang = data.settings.language || "ja";
+  applyTheme(data.settings.theme || localStorage.getItem("scribzen_theme") || "dark");
   state.tags = data.tags || [];
   state.tasks = data.tasks || [];
   state.stats = data.stats || null;
@@ -598,7 +659,7 @@ function renderBoard() {
         : colTasks.length;
     const hiddenCount = Math.max(0, totalDoneInCol - visibleTasks.length);
 
-    const theme = STATUS_THEMES[status] || STATUS_THEMES["Backlog"];
+    const theme = getStatusTheme(status);
     const colEl = document.createElement("section");
     colEl.className = "kanban-column";
     colEl.dataset.status = status;
@@ -964,7 +1025,7 @@ function renderTaskKanbanHistory(historyItems, task) {
   }
 
   const headerHtml = STATUS_LIST.map((st) => {
-    const theme = STATUS_THEMES[st] || STATUS_THEMES["Backlog"];
+    const theme = getStatusTheme(st);
     return `
       <div class="tkh-col-head" title="${escapeHtml(st)}">
         <span class="tkh-col-bar" style="background:${theme.color};"></span>
@@ -980,7 +1041,7 @@ function renderTaskKanbanHistory(historyItems, task) {
       if (step.event_type === "created") {
         const st = STATUS_LIST.includes(step.new_value) ? step.new_value : "Backlog";
         const idx = STATUS_LIST.indexOf(st);
-        const theme = STATUS_THEMES[st] || STATUS_THEMES["Backlog"];
+        const theme = getStatusTheme(st);
         const centerPct = ((idx + 0.5) / 6) * 100;
         let alignTransform = "translate(-50%, -50%)";
         if (idx === 0) alignTransform = "translate(-15%, -50%)";
@@ -1004,8 +1065,8 @@ function renderTaskKanbanHistory(historyItems, task) {
       const fromIdx = STATUS_LIST.indexOf(fromSt);
       const toIdx = STATUS_LIST.indexOf(toSt);
 
-      const fromTheme = STATUS_THEMES[fromSt] || STATUS_THEMES["Backlog"];
-      const toTheme = STATUS_THEMES[toSt] || STATUS_THEMES["Backlog"];
+      const fromTheme = getStatusTheme(fromSt);
+      const toTheme = getStatusTheme(toSt);
 
       const fromPct = ((fromIdx + 0.5) / 6) * 100;
       const toPct = ((toIdx + 0.5) / 6) * 100;
@@ -1160,7 +1221,7 @@ function renderOverviewStats() {
   ACTIVE_STATUSES.forEach((st) => {
     const c = counts[st] || 0;
     const pct = activeCount > 0 ? (c / activeCount) * 100 : 0;
-    const theme = STATUS_THEMES[st] || STATUS_THEMES["Backlog"];
+    const theme = getStatusTheme(st);
     if (pct > 0) {
       const seg = document.createElement("div");
       seg.className = "status-bar-segment";
@@ -1500,6 +1561,9 @@ function updateSettingsHistoryCounter() {
 
 function openSettingsModal() {
   document.getElementById("settings-db-path").textContent = state.dbPath;
+  document.querySelectorAll('input[name="setting-theme"]').forEach((r) => {
+    r.checked = r.value === state.theme;
+  });
   document.querySelectorAll('input[name="setting-lang"]').forEach((r) => {
     r.checked = r.value === state.lang;
   });
@@ -1861,6 +1925,26 @@ function bindEvents() {
   document
     .getElementById("btn-load-more-history")
     .addEventListener("click", () => loadGlobalHistory(false));
+
+  // Theme Radio Change
+  document.querySelectorAll('input[name="setting-theme"]').forEach((radio) => {
+    radio.addEventListener("change", async (e) => {
+      const theme = e.target.value;
+      try {
+        await apiFetch("/api/settings", {
+          method: "PUT",
+          body: JSON.stringify({ theme }),
+        });
+        applyTheme(theme);
+        renderBoard();
+        if (state.activeView === "tags") {
+          renderOverviewAndTagList();
+          renderGlobalHistory();
+        }
+        showToast(t("toastSaved"));
+      } catch (_) {}
+    });
+  });
 
   // Language Radio Change
   document.querySelectorAll('input[name="setting-lang"]').forEach((radio) => {
